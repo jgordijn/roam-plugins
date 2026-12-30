@@ -1,3 +1,4 @@
+import { Manager } from "./manager.tsx";
 import { useState, useRef } from "react";
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
 import {
@@ -24,6 +25,7 @@ export default defineFacet((_host, self) => {
   thingPage(self, Request, {
     title: messages.message("title"),
     icon: LockIcon,
+    settings: { component: Manager, read: ["info"] },
     views: [
       {
         id: View,
@@ -196,6 +198,8 @@ function Screen({
             {saved && (
               <Button
                 onClick={() => {
+                  if (!window.confirm("Dit geheim verwijderen uit Pi Vault?"))
+                    return;
                   clear();
                   action.run((ctx) => use.forget(ctx));
                 }}

@@ -40,6 +40,8 @@ it("viewer sees only request metadata", async () => {
     await k.holding(ann, k.pi, id, async (ref) => {
       assert.equal(ref.approve, undefined);
       assert.equal(ref.forget, undefined);
+      assert.equal(ref.reveal, undefined);
+      assert.equal(ref.replaceSecret, undefined);
       assert.deepEqual(ref.info!.value, {
         target: { url: "https://example.org/", username: "" },
         status: "Wacht op toestemming",
@@ -67,4 +69,26 @@ it("local test never uses HTTPS and returns only a fixed receipt", async () => {
   await assert.rejects(
     deliverCredential({ ...target, url: "https://example.org/" }, bytes, false),
   );
+});
+
+it("a non-owner editor cannot reveal or replace credentials", async () => {
+  const k = await kindServer(
+    { name: secure.name, root: import.meta.dirname + "/..", server },
+    Request,
+    context,
+  );
+  try {
+    const editor = await k.person("Editor");
+    const id = await k.thingIn(k.pi, "demo", {
+      url: LOCAL_TEST,
+      username: "demo",
+    });
+    await k.holding(editor, k.pi, id, async (ref, ctx) => {
+      assert.ok(ref.reveal && ref.replaceSecret);
+      await assert.rejects(ref.reveal({}, ctx));
+      await assert.rejects(ref.replaceSecret({ value: "dummy" }, ctx));
+    });
+  } finally {
+    await k.close();
+  }
 });

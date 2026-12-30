@@ -58,6 +58,7 @@ async function owner(caller: Caller, ctx: Ctx<PiRoamPrincipal>) {
 const active = new Set<string>();
 export default defineFacet((host) => {
   thingServer(host, Request, {
+    accepts: { 1: {} },
     values: [record],
     making: async ({ thing, input }, ctx) => {
       let url: string;
@@ -181,7 +182,53 @@ export default defineFacet((host) => {
           active.delete(thing);
         }
       }
+      function savedToken(ctx: Ctx<PiRoamPrincipal>, person: string) {
+        const { owner, token } = row.value.value;
+        if (
+          !token ||
+          owner !== person ||
+          ctx.principal?.kind !== "person" ||
+          ctx.principal.person !== person
+        )
+          throw denied();
+        return token;
+      }
       return {
+        reveal: async (_args, ctx) => {
+          let result = "";
+          await exclusive(ctx, async (person) => {
+            const token = savedToken(ctx, person);
+            result = await withSecret(
+              await ctx.get(Secrets, {}),
+              { thing, token },
+              (bytes) =>
+                new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes),
+              ctx,
+            );
+          });
+          return result;
+        },
+        replaceSecret: async ({ value }, ctx) => {
+          await exclusive(ctx, async (person) => {
+            const token = savedToken(ctx, person);
+            const bytes = new TextEncoder().encode(value);
+            try {
+              await (
+                await ctx.get(Secrets, {})
+              ).replace({ thing, token, value: bytes }, ctx);
+              await row.update(
+                (r) => ({
+                  ...r,
+                  status: "Gewijzigd in Pi Vault · niet getest",
+                }),
+                ctx,
+              );
+            } finally {
+              bytes.fill(0);
+            }
+          });
+          return {};
+        },
         info: () =>
           self.derive([row.value], ([{ target, status, token }]) => ({
             target,

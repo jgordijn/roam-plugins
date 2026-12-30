@@ -12,3 +12,8 @@ Verify the full address before every approval: the destination will receive the 
 The exact reserved destination `https://demo.invalid/` is a local-only test. Use dummy data. Storage is preselected and clearly labelled for this test only. The test bypasses HTTP. Choose Manage to verify decryption or delete the test entry. No plaintext is displayed.
 
 On submission the form collapses to a result. The signed-in owner's session receives a follow-up with only the result and saved flag, never a password, token, username or URL. This requires Send in the home session. A notification failure is marked separately and does not undo storage.
+
+## Manage a saved credential
+Open Settings → Vault and follow the arrow next to the named request. The **Thing** column is the request name, **Kind** is Secure Input. Rename using the Settings title. New requests accept an optional public `label`; the default uses the host and authentication type. Do not rely on a label as proof of destination.
+
+The owner who saved the secret can show it for 15 seconds, copy it, replace it locally (not at the provider) or delete it. Reveal and copy use explicit person-only calls and expose plaintext to the owner's browser, never the chat tools. Use a trusted browser without screen sharing; clipboard managers may retain copies. Changing a credential in Pi does not rotate it at the provider.

@@ -12,6 +12,7 @@ export const messages = secure.messages({
   en: {
     title: "Secure Input",
     read: "View request",
+    manage: "Manage private credential",
     use: "Approve as owner",
     denied: "Only the Pi owner who saved this credential can use it.",
     bad: "Invalid request or secure operation failed.",
@@ -23,7 +24,7 @@ export const Target = obj({
   username: str({ max: 128 }),
 });
 export const Info = obj({ target: Target, status: str(), saved: bool() });
-export const Request = secure.thing("request", {
+const RequestV1 = secure.thing("request", {
   version: 1,
   make: { atLeast: editor },
   input: Target,
@@ -45,6 +46,22 @@ export const Request = secure.thing("request", {
     },
   },
 });
+// Separate human-only RPCs. The state and worker tools remain metadata-only.
+export const Request = RequestV1.evolve(
+  (e) =>
+    e
+      .addMethod("reveal", obj({}), str({ max: 4096 }))
+      .addMethod(
+        "replaceSecret",
+        obj({ value: str({ min: 1, max: 4096 }) }),
+        obj({}),
+      )
+      .addTick("manage", {
+        label: messages.message("manage"),
+        gives: ["reveal", "replaceSecret"],
+      }),
+  { for: { manage: "people" }, atLeast: { manage: editor } },
+);
 export const RequestId = str<IdOf<typeof Request>>();
 
 // Reserved non-routable target. No credential with this destination leaves Pi.
