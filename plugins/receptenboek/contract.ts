@@ -1,6 +1,7 @@
 import {
   arr,
   bool,
+  bytes,
   int,
   method,
   nul,
@@ -117,13 +118,40 @@ const BookV1 = recipes.thing("book", {
 });
 
 // Older installations keep their existing Vault reference until they sign in again.
-export const Book = BookV1.evolve((e) =>
+const BookV2 = BookV1.evolve((e) =>
   e
     .removeMethod("connect")
     .addMethod("startSignIn", obj({}), AttemptId)
     .addMethod("finishSignIn", obj({ attempt: AttemptId }), connection)
     .changeTick("cook", {
       gives: ["status", "startSignIn", "finishSignIn", "disconnect", "search", "read", "log"],
+    }),
+);
+// The MCP search result has no image. A card names its recipe; the gallery
+// already has an exact signed media address from the recipe response.
+const source = union([obj({ id: recipeId }), obj({ url: str({ max: 2048 }) })]);
+export const maxPhotoBytes = 1_900_000;
+const image = obj({
+  url: str(),
+  mime: oneOf("image/jpeg", "image/png", "image/webp"),
+  data: bytes({ min: 1, max: maxPhotoBytes }),
+});
+export type PhotoSource = Static<typeof source>;
+export type ImageData = Static<typeof image>;
+export const Book = BookV2.evolve((e) =>
+  e
+    .addMethod("photo", source, union([image, nul()]))
+    .changeTick("cook", {
+      gives: [
+        "status",
+        "startSignIn",
+        "finishSignIn",
+        "disconnect",
+        "search",
+        "read",
+        "log",
+        "photo",
+      ],
     }),
 );
 export const flow = flowOf(Book);

@@ -1,6 +1,6 @@
 {
   "name": "jgordijn.receptenboek",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "title": "Receptenboek",
   "description": "Zoek in het gezinsboek, kook met een afvinklijst en bewaar kookbeurten.",
   "requires": ["pi.secrets", "pi.auth"]

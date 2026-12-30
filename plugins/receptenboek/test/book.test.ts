@@ -21,7 +21,8 @@ it("does not give a non-owner access even with Admin on the book", async () => {
     await assert.rejects(k.granted(user, k.pi, thing), { code: "forbidden" });
     await k.role(k.pi, thing, { kind: "person", person: user.person }, "admin");
     await k.holding(user, k.pi, thing, async (ref, ctx) => {
-      assert.ok(ref.read && ref.disconnect && ref.startSignIn);
+      assert.ok(ref.read && ref.disconnect && ref.startSignIn && ref.photo);
+      await assert.rejects(ref.photo({ id: recipe.id }, ctx), { code: "forbidden" });
       await assert.rejects(ref.read({ id: recipe.id }, ctx), { code: "forbidden" });
       await assert.rejects(ref.startSignIn({}, ctx), { code: "forbidden" });
       await assert.rejects(ref.disconnect({}, ctx), { code: "forbidden" });
@@ -113,4 +114,41 @@ it("scales ranges and preserves ingredients without amounts", () => {
     ingredient({ ...item, tekst: "zout naar smaak", quantity: null, quantityMax: null }, 2),
     "zout naar smaak",
   );
+});
+
+it("fetches only signed book media without credentials or redirects", async () => {
+  const url = `${api}/media/med_123/full?e=1&s=abc`;
+  const calls: string[] = [];
+  const book = client(api, key, async (input, init) => {
+    calls.push(String(input));
+    assert.equal(new Headers(init?.headers).get("authorization"), null);
+    assert.equal(init?.redirect, "error");
+    return new Response(new Uint8Array([1, 2]), { headers: { "Content-Type": "image/jpeg" } });
+  });
+  for (const bad of [
+    `${api}/media/a/full`,
+    url.replace(api, "https://other.example.org"),
+    url.replace("med_123", ".."),
+    url.replace("/media/", "/api/"),
+  ])
+    await assert.rejects(book.photo({ url: bad }));
+  const image = await book.photo({ url });
+  assert.equal(image?.data.length, 2);
+  assert.deepEqual(calls, [url]);
+});
+
+it("handles missing covers, wrong formats and oversized images", async () => {
+  const url = `${api}/media/med_123/full?e=1&s=abc`;
+  assert.equal(await client(api, key, async () => reply(recipe)).photo({ id: recipe.id }), null);
+  for (const [type, size] of [
+    ["image/svg+xml", 1],
+    ["image/webp", 1_900_001],
+  ] as const) {
+    const b = client(
+      api,
+      key,
+      async () => new Response(new Uint8Array(size), { headers: { "content-type": type } }),
+    );
+    await assert.rejects(b.photo({ url }));
+  }
 });

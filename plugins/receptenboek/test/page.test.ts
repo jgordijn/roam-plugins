@@ -10,7 +10,7 @@ import { BROWSER_SKIP, DESKTOP, PHONE, openPage, owner } from "@earendil-works/p
 import { api, key, page, recipe, reply } from "./fixture.ts";
 
 it(
-  "links with OAuth and PKCE, rotates the token, scales, logs once, and disconnects",
+  "links with OAuth and PKCE, rotates the token, opens photos, scales, logs once and disconnects",
   { skip: BROWSER_SKIP, timeout: 30000 },
   async (t) => {
     const home = await mkdtemp(join(tmpdir(), "book-test-"));
@@ -28,6 +28,11 @@ it(
     );
     const send = globalThis.fetch;
     const logs: unknown[] = [];
+    const downloads: string[] = [];
+    const fotos = [
+      { soort: "kaartje", url: api + "/media/med_card/full?e=1&s=test" },
+      { soort: "gerecht", url: api + "/media/med_dish/full?e=1&s=test" },
+    ];
     const grants: string[] = [];
     const headers: string[] = [];
     let redirect = "",
@@ -84,6 +89,14 @@ it(
           token_type: "Bearer",
         });
       }
+      if (address.pathname.startsWith("/media/")) {
+        downloads.push(address.href);
+        const png = Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+          "base64",
+        );
+        return new Response(png, { headers: { "content-type": "image/png" } });
+      }
       if (address.pathname !== "/mcp") return new Response(null, { status: 404 });
       headers.push(new Headers(init.headers).get("authorization")!);
       const { params } = JSON.parse(String(init.body));
@@ -91,7 +104,7 @@ it(
         logs.push(params.arguments);
         return reply({ opgeslagen: true });
       }
-      return reply(params.name === "get_recipe" ? recipe : page);
+      return reply(params.name === "get_recipe" ? { ...recipe, fotos } : page);
     });
     const p = await openPage(
       { plugins: [fileURLToPath(new URL("../", import.meta.url))], as: owner, viewport: DESKTOP },
@@ -135,12 +148,22 @@ it(
       );
       assert.deepEqual(grants, ["authorization_code", "refresh_token"]);
       assert.equal(headers[0], `Bearer ${key}`);
+      await b.wait(`document.querySelector('button:has(strong) img')?.naturalWidth > 0`);
+      assert.deepEqual(downloads, [fotos[1]!.url]);
       await b.click("button[aria-pressed=false]");
       await b.wait(
         `document.querySelector('button[aria-pressed=true]') && document.body.innerText.includes('Tomatensoep')`,
       );
       await b.click("button:has(strong)");
       await b.wait(`document.body.innerText.includes('500 g tomaten')`);
+      await b.wait(`document.querySelector('button img[alt="Het gerecht"]')?.naturalWidth > 0`);
+      assert.equal(downloads.length, 1);
+      await b.click('[aria-label="Volgende foto"]');
+      await b.wait(`document.querySelector('button img[alt="Receptkaartje"]')?.naturalWidth > 0`);
+      assert.deepEqual(downloads, [fotos[1]!.url, fotos[0]!.url]);
+      await b.click('[aria-label="Foto vergroten"]');
+      await b.wait(`document.querySelector('dialog[open] img')?.naturalWidth > 0`);
+      await b.click("dialog[open] button");
       await b.click('[aria-label="Meer porties"]');
       await b.wait(`document.body.innerText.includes('750 g tomaten')`);
       await b.size(PHONE);

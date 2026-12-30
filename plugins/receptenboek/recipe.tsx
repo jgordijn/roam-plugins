@@ -2,6 +2,7 @@ import { useAction } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useState } from "react";
 import type { Kitchen } from "./web.tsx";
 import type { Recipe } from "./contract.ts";
+import { Picture } from "./photos.tsx";
 import { Meta } from "./presentation.tsx";
 import { ingredient } from "./scale.ts";
 import s from "./book.module.css";
@@ -112,10 +113,10 @@ function Gallery({ photos }: { photos: Recipe["fotos"] }) {
   return (
     photo && (
       <div className={s.photo}>
-        <img
+        <Picture
+          key={photo.url}
+          url={photo.url}
           alt={photo.soort === "kaartje" ? "Receptkaartje" : "Het gerecht"}
-          referrerPolicy="no-referrer"
-          src={photo.url}
         />
         {photos.length > 1 && (
           <div className={s.row}>

@@ -49,7 +49,7 @@ export default defineFacet((host) => {
     facet.contribute(CredentialFlows, [signInFlow(() => receiver.value, config)]);
   });
   thingServer(host, Book, {
-    accepts: { 1: { methods: { connect: "refuse" } } },
+    accepts: { 1: { methods: { connect: "refuse" } }, 2: {} },
     values: [account],
     implement: ({ thing, caller, self }) => {
       const runtime = self.registry(ServerRuntime);
@@ -140,6 +140,7 @@ export default defineFacet((host) => {
         disconnect: (_, ctx) => change(ctx),
         search: (input, ctx) => use(ctx, (b) => b.search(input)),
         read: ({ id }, ctx) => use(ctx, (b) => b.read(id)),
+        photo: (source, ctx) => use(ctx, (b) => b.photo(source)),
         log: async (input, ctx) => {
           await use(ctx, (b) => b.log(input));
           return null;

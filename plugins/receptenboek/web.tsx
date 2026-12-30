@@ -25,6 +25,7 @@ import { SignInForm } from "@earendil-works/pi-roam/v1/web/auth";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { App, Book, flow, messages, type Connection, type Page, type Search } from "./contract.ts";
 import { recipes } from "./plugin.ts";
+import { Photos, Cover } from "./photos.tsx";
 import { RecipeView } from "./recipe.tsx";
 import { Illustration, Meta } from "./presentation.tsx";
 import s from "./book.module.css";
@@ -197,7 +198,7 @@ function Shelf({ kitchen, route, thing }: Navigation & { kitchen: Kitchen; thing
       </div>
     );
   return (
-    <>
+    <Photos kitchen={kitchen}>
       <div className={s.scroll} hidden={!!route.value}>
         <div className={s.wrap}>
           <header className={s.bar}>
@@ -222,7 +223,7 @@ function Shelf({ kitchen, route, thing }: Navigation & { kitchen: Kitchen; thing
           changed={() => setRevision((n) => n + 1)}
         />
       )}
-    </>
+    </Photos>
   );
 }
 const start: Search = {
@@ -349,6 +350,7 @@ function Catalogue({
           <div className={s.grid}>
             {page.resultaten.map((item) => (
               <button key={item.id} className={s.card} onClick={() => open(item.id)}>
+                <Cover id={item.id} />
                 <span className={s.eyebrow}>
                   {item.tags.slice(0, 2).join(" · ") || "Uit ons boek"}
                 </span>
