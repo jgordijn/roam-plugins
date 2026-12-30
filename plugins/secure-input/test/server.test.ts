@@ -50,3 +50,21 @@ it("viewer sees only request metadata", async () => {
     await k.close();
   }
 });
+
+import { deliverCredential } from "../delivery.ts";
+import { LOCAL_TEST } from "../contract.ts";
+it("local test never uses HTTPS and returns only a fixed receipt", async () => {
+  const target = { url: LOCAL_TEST, username: "demo" };
+  const bytes = new TextEncoder().encode("dummy\nnot a valid HTTP credential");
+  assert.equal(
+    await deliverCredential(target, bytes, false),
+    "Lokale test voltooid",
+  );
+  assert.equal(
+    await deliverCredential(target, bytes, true),
+    "Kluis gecontroleerd",
+  );
+  await assert.rejects(
+    deliverCredential({ ...target, url: "https://example.org/" }, bytes, false),
+  );
+});

@@ -46,3 +46,7 @@ export const Request = secure.thing("request", {
   },
 });
 export const RequestId = str<IdOf<typeof Request>>();
+
+// Reserved non-routable target. No credential with this destination leaves Pi.
+export const LOCAL_TEST = "https://demo.invalid/";
+export const WAITING = "Wacht op toestemming";

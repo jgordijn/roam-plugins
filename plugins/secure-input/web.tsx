@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useState, useRef } from "react";
 import { Button, Stack, Text } from "@earendil-works/elanor-react";
 import {
   toolCard,
@@ -18,7 +18,7 @@ import {
   useAction,
   useThing,
 } from "@earendil-works/pi-roam/v1/web";
-import { Request, View, messages } from "./contract.ts";
+import { LOCAL_TEST, WAITING, Request, View, messages } from "./contract.ts";
 
 export default defineFacet((_host, self) => {
   thingPage(self, Request, {
@@ -81,7 +81,25 @@ function Screen({
   const action = useAction(held);
   const field = useRef<HTMLInputElement>(null);
   const remember = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const local = url === LOCAL_TEST;
+  if (action.pending) return <Text>🔒 Bezig…</Text>;
+  if (status !== WAITING && !editing)
+    return (
+      <Stack gap="small">
+        <Text>
+          🔒 {status} · {saved ? "Opgeslagen in Pi Vault" : "Niet opgeslagen"}
+        </Text>
+        {use && (
+          <Button onClick={() => setEditing(true)}>
+            {saved ? "Beheren" : "Opnieuw openen"}
+          </Button>
+        )}
+        <ErrorLine text={action.error} />
+      </Stack>
+    );
   function clear() {
+    setEditing(false);
     if (field.current) field.current.value = "";
     if (remember.current) remember.current.checked = false;
   }
@@ -96,14 +114,27 @@ function Screen({
     >
       <Stack gap="small">
         <h2>Beveiligde invoer</h2>
+        {local ? (
+          <Text>
+            Lokale kluistest · Geen netwerkverzoek. Gebruik een fictief
+            wachtwoord.
+          </Text>
+        ) : (
+          <>
+            {" "}
+            <Text>
+              Controleer de bestemming. Deze server ontvangt je geheim. Pi deelt
+              alleen de status met de agent.
+            </Text>
+            <strong dir="ltr">GET {url}</strong>
+            <Text>
+              {username ? "HTTP Basic · " + username : "Bearer-token"} · geen
+              redirects
+            </Text>
+          </>
+        )}
         <Text>
-          Controleer de bestemming. Deze server ontvangt je geheim. Pi deelt
-          alleen de status met de agent.
-        </Text>
-        <strong dir="ltr">GET {url}</strong>
-        <Text>
-          {username ? "HTTP Basic · " + username : "Bearer-token"} · geen
-          redirects
+          Bij versturen krijgt deze chat alleen de uitslag en de opslagstatus.
         </Text>
         <Text>
           Status: {status}
@@ -130,8 +161,13 @@ function Screen({
                   />
                 </label>
                 <label>
-                  <input ref={remember} type="checkbox" /> Bewaar in Pi Vault
-                  bij HTTP 2xx
+                  <input
+                    defaultChecked={local}
+                    ref={remember}
+                    type="checkbox"
+                  />{" "}
+                  Bewaar in Pi Vault
+                  {local ? "" : "bij HTTP 2xx"}
                 </label>
               </>
             )}
@@ -149,10 +185,21 @@ function Screen({
                 );
               }}
             >
-              {saved ? "Opgeslagen geheim opnieuw versturen" : "Nu versturen"}
+              {local
+                ? saved
+                  ? "Controleer kluis"
+                  : "Test uitvoeren"
+                : saved
+                  ? "Opgeslagen geheim opnieuw versturen"
+                  : "Nu versturen"}
             </Button>
             {saved && (
-              <Button onClick={() => action.run((ctx) => use.forget(ctx))}>
+              <Button
+                onClick={() => {
+                  clear();
+                  action.run((ctx) => use.forget(ctx));
+                }}
+              >
                 Verwijder uit Pi Vault
               </Button>
             )}

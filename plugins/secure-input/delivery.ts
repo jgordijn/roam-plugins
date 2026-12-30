@@ -49,3 +49,16 @@ export function check(
     req.end();
   });
 }
+
+import { LOCAL_TEST } from "./contract.ts";
+export async function deliverCredential(
+  target: { url: string; username: string },
+  bytes: Uint8Array,
+  reuse: boolean,
+) {
+  if (target.url === LOCAL_TEST) {
+    if (!bytes.length) throw Error();
+    return reuse ? "Kluis gecontroleerd" : "Lokale test voltooid";
+  }
+  return check(target, bytes);
+}

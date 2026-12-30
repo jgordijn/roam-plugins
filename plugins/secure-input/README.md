@@ -7,3 +7,8 @@ Verify the full address before every approval: the destination will receive the 
 1. Create a request with `request({url, username})`, then call `inline({request})` with its id. Only the id is passed to the transcript card. If the card is unavailable, open the Secure Input thing beside the conversation.
 2. Enter the secret in the masked field, never in the message composer. Optionally select Pi Vault. Confirm only for trusted destinations.
 3. Check `status({request})` for the HTTP status and saved flag. The Vault settings list things with saved secrets, not their plaintext. A failed connection saves nothing.
+
+## Local test and receipts
+The exact reserved destination `https://demo.invalid/` is a local-only test. Use dummy data. Storage is preselected and clearly labelled for this test only. The test bypasses HTTP. Choose Manage to verify decryption or delete the test entry. No plaintext is displayed.
+
+On submission the form collapses to a result. The signed-in owner's session receives a follow-up with only the result and saved flag, never a password, token, username or URL. This requires Send in the home session. A notification failure is marked separately and does not undo storage.
