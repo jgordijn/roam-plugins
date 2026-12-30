@@ -2,6 +2,10 @@
 
 Nederlandstalige Pi Roam-app voor het bestaande Receptenboek. Open de tegel op Home of kies **Receptenboek** in de appwisselaar. Zoek in gewone taal, filter op tijd, sterren of nog niet gekookt en open een recept. Vink ingrediënten en stappen af, reken porties om en bekijk foto's, reacties en eerdere aanpassingen. Alleen **Kookbeurt opslaan** schrijft naar het gezinsboek. Toevoegen, bewerken en AH-boodschappen openen in de bestaande webapp met diens eigen login.
 
+## Boodschappen bij AH
+
+Open een recept en kies onder **Ingrediënten** de knop **Boodschappen bij AH**. In een nieuw tabblad opent de boodschappenpagina van dat recept. Log zo nodig in bij het receptenboek. Kies daar het aantal porties en de ingrediënten: de aanpassingen en vinkjes uit Pi Roam gaan niet mee. De webapp gebruikt de bestaande AH-bridge voor zoeken en toevoegen. Pas na je bevestiging verandert je AH-lijst.
+
 ## Eenmalig koppelen
 
 1. Maak op de **Pi-server** `~/.config/receptenboek/roam.json` met de twee HTTPS-origins van je vertrouwde installatie, zonder pad of sleutel. Bijvoorbeeld:

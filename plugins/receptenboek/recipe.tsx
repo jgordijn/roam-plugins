@@ -28,14 +28,9 @@ export function RecipeView({ kitchen, id, web, back, changed }: Props) {
       <article className={s.wrap}>
         <header className={s.bar}>
           <button onClick={back}>← Recepten</button>
-          <div className={s.row}>
-            <a href={link + "/bewerken"} target="_blank" rel="noreferrer">
-              Bewerken ↗
-            </a>
-            <a href={link + "/boodschappen"} target="_blank" rel="noreferrer">
-              Boodschappen bij AH ↗
-            </a>
-          </div>
+          <a href={link + "/bewerken"} target="_blank" rel="noreferrer">
+            Bewerken ↗
+          </a>
         </header>
         {error && (
           <div>
@@ -58,7 +53,7 @@ export function RecipeView({ kitchen, id, web, back, changed }: Props) {
               </div>
               {recipe.fotos.length > 0 && <Gallery photos={recipe.fotos} />}
             </div>
-            <Instructions recipe={recipe} />
+            <Instructions recipe={recipe} shoppingUrl={`${link}/boodschappen`} />
             <section className={s.history}>
               <div>
                 <h2>Kookboeknotities</h2>
@@ -139,7 +134,7 @@ function Gallery({ photos }: { photos: Recipe["fotos"] }) {
     )
   );
 }
-function Instructions({ recipe: r }: { recipe: Recipe }) {
+function Instructions({ recipe: r, shoppingUrl }: { recipe: Recipe; shoppingUrl: string }) {
   const base = parseInt(r.porties ?? "", 10) || 0;
   const [amount, setAmount] = useState(base);
   return (
@@ -165,6 +160,31 @@ function Instructions({ recipe: r }: { recipe: Recipe }) {
             >
               +
             </button>
+          </div>
+        )}
+        {r.ingredienten.length > 0 && (
+          <div className={s.shopping}>
+            <a className={s.primary} href={shoppingUrl} target="_blank" rel="noopener noreferrer">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 3h3l3 13h11l3-10H6" />
+                <circle cx="9" cy="20" r="1.25" />
+                <circle cx="18" cy="20" r="1.25" />
+              </svg>
+              Boodschappen bij AH <span aria-hidden="true">↗</span>
+            </a>
+            {amount !== base && (
+              <small>Stel ook op de boodschappenpagina het aantal in op {amount}.</small>
+            )}
           </div>
         )}
         {r.ingredienten.map((item, i) => (

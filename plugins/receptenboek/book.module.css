@@ -372,6 +372,15 @@
   padding: 0;
   width: 44px;
 }
+.shopping {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 10px;
+}
+.shopping .primary {
+  gap: 8px;
+  min-height: 48px;
+}
 .panel .check,
 .app .step {
   display: flex;

@@ -166,7 +166,22 @@ it(
       await b.click("dialog[open] button");
       await b.click('[aria-label="Meer porties"]');
       await b.wait(`document.body.innerText.includes('750 g tomaten')`);
+      const shop = 'article section a[href$="/boodschappen"]';
+      assert.equal(
+        await b.evaluate(`document.querySelector('${shop}').href`),
+        `https://book.example.org/#/recept/${recipe.id}/boodschappen`,
+      );
+      assert.equal(await b.evaluate(`document.querySelector('${shop}').target`), "_blank");
       await b.size(PHONE);
+      await b.wait(`document.body.innerText.includes('het aantal in op 3.')`);
+      // Intercept the click before leaving the fixture. The real shopping page
+      // handles ingredient selection and explicit confirmation, not the plugin.
+      await b.evaluate(`document.querySelector('${shop}').addEventListener('click', event => {
+        event.preventDefault(); event.currentTarget.dataset.opened = 'yes';
+      }, {once: true})`);
+      await b.click(shop);
+      assert.equal(await b.evaluate(`document.querySelector('${shop}').dataset.opened`), "yes");
+      assert.equal(logs.length, 0);
       await b.click('[aria-label="4 van 5 sterren"]');
       await b.click("form:has(textarea) button:not([type=button])");
       await b.wait(`document.body.innerText.includes('Kookbeurt opgeslagen')`);
