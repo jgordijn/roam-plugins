@@ -1,0 +1,45 @@
+.row,
+.field,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.meta {
+  font: var(--semantic-typography-ui-secondary);
+  color: var(--semantic-color-text-secondary);
+}
+.field {
+  flex: 1 1 15rem;
+  min-width: 0;
+  max-width: 100%;
+  gap: 2px;
+  padding: 3px 4px 3px 12px;
+  background: var(--semantic-color-background-fill-secondary);
+  border: 1px solid var(--semantic-color-border-secondary);
+  border-radius: 8px;
+}
+.value {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-family: ui-monospace, monospace;
+  border: 0;
+  padding-block: 5px;
+}
+.value::placeholder {
+  color: var(--semantic-color-text-secondary);
+  opacity: 1;
+  letter-spacing: 0.1em;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-inline-start: auto;
+}
