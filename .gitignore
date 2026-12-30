@@ -5,3 +5,9 @@ roam.url
 roam.token
 roam.env
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx

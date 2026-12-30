@@ -4,7 +4,7 @@ The Coding sidebar shows the number of trips returned by `daily-check`, includin
 
 ## Setup
 
-The [Kia API](https://github.com/jgordijn/kia-trip-admin/blob/main/docs/roam-api.md) runs only on the database host. Each trusted Pi Roam server needs Tailscale access to that host and its own copy of the following files under `~/.config/kia-trip-admin/` (directory mode 700, files mode 600):
+This plugin requires a separate, self-hosted trip API on the database host. The API server is not included in this repository. Each trusted Pi Roam server needs Tailscale access to that host and its own copy of the following files under `~/.config/kia-trip-admin/` (directory mode 700, files mode 600):
 
 - `roam.url`: the HTTPS Tailscale Serve base URL, including any path prefix. See `examples/roam.url.example` in this repository. Do not append `/v1/pending`.
 - `roam.token`: the secret token only, without `Bearer` or `KIA_TRIP_TOKEN=`. Transfer it securely from an existing server. Never commit either file.
