@@ -2,6 +2,7 @@
 
 Personal plugins for independent Pi Roam servers. Each plugin lives in `plugins/<name>/` with its own `plugin.json`; the root `package.json` registers `plugins/*` with Chord.
 
+- [Receptenboek](plugins/receptenboek/README.md): a Dutch family cookbook app with recipe search, portion scaling and cooking logs.
 - [Kia EV6](plugins/kia-trips/README.md): monthly mileage and trip classification in the Coding sidebar.
 - [Secure Input](plugins/secure-input/README.md): inline HTTPS authentication with optional Pi Vault storage.
 
